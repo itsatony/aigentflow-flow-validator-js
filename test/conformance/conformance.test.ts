@@ -514,6 +514,18 @@ const CASES: Case[] = [
     valid: false,
     expectErrorCodes: ['reserved_step_id_orchestrator'],
   },
+  // 0.40.0 (spec 2.940.0): a step id that names engine state is refused;
+  // lookalikes (a non-leading `__`, a case variant) stay valid.
+  {
+    file: 'invalid-reserved-step-id-flow-data.yaml',
+    valid: false,
+    expectErrorCodes: ['reserved_step_id_flow_data'],
+  },
+  {
+    file: 'valid-step-id-flow-data-lookalikes.yaml',
+    valid: true,
+    forbidErrorCodes: ['reserved_step_id_flow_data'],
+  },
   {
     file: 'invalid-mock-scenario-delay.yaml',
     valid: false,
