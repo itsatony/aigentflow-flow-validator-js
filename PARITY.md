@@ -4,7 +4,18 @@ This document maps every rule in this JavaScript validator back to the AIgentFlo
 Go reference implementation, records the intentional divergences, and defines the
 discipline for keeping the two in sync.
 
-**Tracks AIgentFlow flow schema: `v2.917.0`** (`SPEC_VERSION` in [`src/spec/aigentflow-spec.json`](./src/spec/aigentflow-spec.json)), which counts the `EUROPE` residency code as EU-bound for `compliance_residency_unenforced` (package 0.39.0, below). Earlier (v2.914.0) it made the inline asset size and the asset count save-door findings of `asset_declaration_invalid` (package 0.38.0, below). Earlier (v2.913.0) it added assets: the flow-level `assets` key and the errors `asset_declaration_invalid`, `asset_reference_unknown` and `asset_reference_placement` (package 0.37.0, below). Earlier (v2.912.0): catalogue sub-flows and partials: the `include` executor scheme, the `flow_version` step key and the errors `catalog_ref_invalid`, `flow_version_invalid` and `flow_version_not_catalog` (package 0.36.0, below).
+**Tracks AIgentFlow flow schema: `v2.940.0`** (`SPEC_VERSION` in [`src/spec/aigentflow-spec.json`](./src/spec/aigentflow-spec.json)), which refuses a step id that names engine state (`reserved_step_id_flow_data`, package 0.40.0, below). Earlier (v2.917.0) it counted the `EUROPE` residency code as EU-bound for `compliance_residency_unenforced` (package 0.39.0, below). Earlier (v2.914.0) it made the inline asset size and the asset count save-door findings of `asset_declaration_invalid` (package 0.38.0, below). Earlier (v2.913.0) it added assets: the flow-level `assets` key and the errors `asset_declaration_invalid`, `asset_reference_unknown` and `asset_reference_placement` (package 0.37.0, below). Earlier (v2.912.0): catalogue sub-flows and partials: the `include` executor scheme, the `flow_version` step key and the errors `catalog_ref_invalid`, `flow_version_invalid` and `flow_version_not_catalog` (package 0.36.0, below).
+
+> package 0.40.0 — **a step id may not name engine state (one new error).** `SPEC_VERSION` is
+> `2.940.0`. A step's output is stored under its id in the mission's `.data` namespace, the same map
+> the engine keeps its own bookkeeping in. A step named like one of those keys would overwrite it, so
+> the reference refuses such an id; this port reports `reserved_step_id_flow_data` (ERROR). Reserved
+> exactly as `flowDataReservedKeys` reserves a `data:` key (its exact keys and its prefixes, same
+> reasons). An id that already draws `reserved_step_id_char` or `reserved_step_id_orchestrator` does
+> not also draw it; loop sub-step ids are not covered (their outputs are stored under the parent's id).
+> Lookalikes stay valid: `a__b`, `untrusted_steps`, `Memory`. Spec: `reservedStepIdFlowData`, byte-identical
+> to the Go library's (v0.30.0). Fixtures: `invalid-reserved-step-id-flow-data.yaml` and the control
+> `valid-step-id-flow-data-lookalikes.yaml`. Test: `test/v0400-reserved-step-id-flow-data.test.ts`.
 
 > package 0.39.0 — **`EUROPE` is EU-bound (no new code).** `SPEC_VERSION` is `2.917.0`. AIgentFlow's model
 > catalogue split the residency codes: `EU` is the 27 member states only, and the new `EUROPE` is the EU

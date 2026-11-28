@@ -1,5 +1,6 @@
 // Required top-level fields, step-map shape, per-step executor requirement,
-// and the two reserved step-ID rules (the `.` character, the id `orchestrator`).
+// and the reserved step-ID rules (the `.` character, the id `orchestrator`, and
+// an id that names engine state).
 //
 // Mirrors `validateBasicStructure` (validation.go) and the structural head of
 // `FlowParser.ValidateFlow` (parser.go). Because YAML can produce any shape,
@@ -7,7 +8,9 @@
 // would have failed at unmarshal time.
 
 import type { Flow } from '../types.js';
-import { Issues, isRecord, stepNames } from './util.js';
+import { RESERVED_STEP_ID_FLOW_DATA } from '../spec/index.js';
+import { flowDataKeyReservation } from './flowDataKeys.js';
+import { Issues, goQuote, isRecord, stepNames } from './util.js';
 
 // Reserved in step IDs: the engine uses "parent.child" as the composite ID for
 // loop sub-steps, so a literal "." in a top-level step ID is rejected.
@@ -154,6 +157,25 @@ export function validateBasicStructure(flow: Flow, issues: Issues): void {
         stepId: stepID,
         suggestion: 'Rename the step',
       });
+    }
+
+    // AIF v2.940.0: a step's output is stored under its id in `.data`, where the
+    // engine keeps its own bookkeeping (the untrusted-input taint lists among
+    // it), so an id that names engine state would overwrite it. Reserved as a
+    // `data:` key is; not reported twice for an id the two rules above refuse.
+    if (!stepID.includes(RESERVED_STEP_ID_CHAR) && stepID !== RESERVED_STEP_ID_ORCHESTRATOR) {
+      const reason = flowDataKeyReservation(stepID);
+      if (reason !== undefined) {
+        issues.error({
+          field: `steps.${stepID}`,
+          message: RESERVED_STEP_ID_FLOW_DATA.messageFormat
+            .replace('%s', () => goQuote(stepID))
+            .replace('%s', () => reason),
+          code: RESERVED_STEP_ID_FLOW_DATA.code,
+          stepId: stepID,
+          suggestion: RESERVED_STEP_ID_FLOW_DATA.suggestion,
+        });
+      }
     }
 
     if (!isRecord(step)) {

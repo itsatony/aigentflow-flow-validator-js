@@ -304,6 +304,18 @@ export const FLOW_DATA_RESERVED_KEYS = {
   }[],
 } as const;
 
+/**
+ * `reserved_step_id_flow_data`: a top-level step id that names engine state,
+ * reserved exactly as FLOW_DATA_RESERVED_KEYS reserves a `data:` key (a step's
+ * output is stored under its id in `.data`). `messageFormat` takes the quoted id
+ * then the reason.
+ */
+export const RESERVED_STEP_ID_FLOW_DATA = {
+  code: spec.reservedStepIdFlowData.code,
+  messageFormat: spec.reservedStepIdFlowData.messageFormat,
+  suggestion: spec.reservedStepIdFlowData.suggestion,
+} as const;
+
 /** One row of the reference's per-protocol credential/endpoint family table. */
 export interface CredentialEndpointFamily {
   readonly protocol: string;
