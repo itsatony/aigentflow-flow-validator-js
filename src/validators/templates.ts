@@ -14,9 +14,13 @@ import type {
   StepDefinition,
   ValidateOptions,
 } from '../types.js';
-import { TEMPLATE_FUNCTIONS, TEMPLATE_DEFAULT_PIPED } from '../spec/index.js';
+import {
+  TEMPLATE_FUNCTIONS,
+  TEMPLATE_DEFAULT_PIPED,
+  TEMPLATE_DEFAULT_REVERSED,
+} from '../spec/index.js';
 import { checkGoTemplateSyntax } from '../template/gotmpl-syntax.js';
-import { pipedDefaultPipelines } from '../template/gotmpl-default.js';
+import { pipedDefaultPipelines, reversedDefaultCalls } from '../template/gotmpl-default.js';
 import { checkHumanAnswerFields, humanAnswerSteps } from './humanAnswer.js';
 import { Issues, isArray, isRecord, isString } from './util.js';
 import {
@@ -113,6 +117,16 @@ function checkTemplateString(
   // A human answer read under a key no door commits: a WARNING wherever it is,
   // never an error and never demoted further (it is one already).
   checkHumanAnswerFields(value, field, stepID, stats.humanSteps, issues);
+  // template_default_reversed (AIgentFlow v2.964.0): a WARNING wherever it is.
+  for (const call of reversedDefaultCalls(value)) {
+    issues.warn({
+      field,
+      message: TEMPLATE_DEFAULT_REVERSED.messageFormat.replace('%s', () => call),
+      code: TEMPLATE_DEFAULT_REVERSED.code,
+      stepId: stepID,
+      suggestion: TEMPLATE_DEFAULT_REVERSED.suggestion,
+    });
+  }
 }
 
 /** Walk string leaves of an arbitrary value, mirroring walkObjectRecursive. */

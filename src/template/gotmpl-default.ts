@@ -62,7 +62,58 @@ export function pipedDefaultPipelines(src: string): string[] {
   return [...found].sort();
 }
 
-function scanAction(body: string, found: Set<string>): void {
+/**
+ * Returns the sorted, de-duplicated `default` calls of `src` whose first argument is a
+ * non-empty literal and whose second is not a literal (template_default_reversed, AIgentFlow
+ * v2.964.0). `default "fallback" .x` passes the literal as the VALUE, and a non-empty literal is
+ * never empty, so it is always the result. Emptiness mirrors the reference's defaultFunc: "",
+ * 0 and false fall back, so `default "" .x` (which renders .x) is not this mistake.
+ */
+export function reversedDefaultCalls(src: string): string[] {
+  const { actions, fatal } = lexActions(src);
+  if (fatal) return [];
+  const piped = new Set<string>();
+  const reversed = new Set<string>();
+  try {
+    for (const action of actions) {
+      if (action.isComment || action.body === '') continue;
+      scanAction(action.body, piped, reversed);
+    }
+  } catch (err) {
+    if (!(err instanceof RangeError)) throw err;
+    return [];
+  }
+  return [...reversed].sort();
+}
+
+/** `default`, the value and the fallback. */
+const DEFAULT_CALL_ARITY = 3;
+const NUMBER_LITERAL =
+  /^[-+]?(?:0[xX][0-9a-fA-F_]+|0[bB][01_]+|0[oO]?[0-7_]+|(?:\d[\d_]*)?\.?\d[\d_]*(?:[eE][-+]?\d+)?|\d[\d_]*\.?)$/;
+
+/** A Go-template literal token: a string, a character, a number, a boolean or nil. */
+function isLiteral(token: string): boolean {
+  const c = token[0];
+  if (c === '"' || c === '`' || c === "'") return true;
+  if (token === 'true' || token === 'false' || token === 'nil') return true;
+  return NUMBER_LITERAL.test(token);
+}
+
+/** Whether a literal token is non-empty in the reference's defaultFunc sense. */
+function literalIsNonEmpty(token: string): boolean {
+  const c = token[0];
+  if (c === '"' || c === '`') return token.length > 2;
+  if (c === "'") return true; // a character constant is a non-zero number
+  if (token === 'true') return true;
+  if (token === 'false' || token === 'nil') return false;
+  if (NUMBER_LITERAL.test(token)) {
+    const n = Number(token.replace(/_/g, ''));
+    return Number.isNaN(n) ? true : n !== 0;
+  }
+  return false;
+}
+
+function scanAction(body: string, found: Set<string>, reversed?: Set<string>): void {
   let rest = body;
   const kw = PIPELINE_KEYWORDS.exec(rest);
   if (!kw && NO_PIPELINE.test(rest)) return;
@@ -80,7 +131,7 @@ function scanAction(body: string, found: Set<string>): void {
     }
   }
   if (rest === '') return;
-  parsePipeline(rest, 0, false, found, 0);
+  parsePipeline(rest, 0, false, found, 0, reversed);
 }
 
 /**
@@ -94,6 +145,7 @@ function parsePipeline(
   nested: boolean,
   found: Set<string>,
   depth: number,
+  reversed?: Set<string>,
 ): Parsed {
   if (depth > MAX_NESTING_DEPTH) return { text: src.slice(start), end: src.length };
   let i = start;
@@ -131,7 +183,7 @@ function parsePipeline(
       continue;
     }
     if (c === OPEN_PAREN) {
-      const inner = parsePipeline(src, i + 1, true, found, depth + 1);
+      const inner = parsePipeline(src, i + 1, true, found, depth + 1, reversed);
       current.push(`(${inner.text})`);
       i = inner.end;
       continue;
@@ -160,6 +212,18 @@ function parsePipeline(
   firstWords.forEach((word, idx) => {
     if (idx > 0 && word === FUNCTION_NAME) pipedDefault = true;
   });
+  if (reversed) {
+    for (const cmd of commands) {
+      if (
+        cmd.length === DEFAULT_CALL_ARITY &&
+        cmd[0] === FUNCTION_NAME &&
+        literalIsNonEmpty(cmd[1] as string) &&
+        !isLiteral(cmd[2] as string)
+      ) {
+        reversed.add(cmd.join(' '));
+      }
+    }
+  }
   const text = decl + commands.map((cmd) => cmd.join(' ')).join(` ${PIPE} `);
   if (pipedDefault) found.add(text);
   return { text, end: i };

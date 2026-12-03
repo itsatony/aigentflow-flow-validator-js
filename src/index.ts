@@ -32,6 +32,7 @@ import { validateSaveDoorExtras } from './validators/saveDoor.js';
 import { validateUnknownKeys } from './validators/unknownKeys.js';
 import { validateExecutorConfigEnvScopes } from './validators/executorConfigEnv.js';
 import { validateServerOwnedQueryKeys } from './validators/serverOwnedQueryKeys.js';
+import { validateAIStepParams } from './validators/aiStepParams.js';
 import { validateCredentialEndpointPairing } from './validators/credentialEndpoint.js';
 import { validateRemovedOrchestratorSurfaces } from './validators/removedSignalCampaign.js';
 import { validateResidencyEnforcement } from './validators/complianceResidency.js';
@@ -126,6 +127,7 @@ function validateParsed(
   validateSaveDoorExtras(f, issues);
   validateExecutorConfigEnvScopes(f, issues);
   validateServerOwnedQueryKeys(f, issues);
+  validateAIStepParams(f, issues);
   validateFlowDataKeys(f, issues);
   validateCredentialEndpointPairing(f, issues);
   validateExamples(f, issues);

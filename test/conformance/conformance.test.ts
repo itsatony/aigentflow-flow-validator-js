@@ -335,6 +335,30 @@ const CASES: Case[] = [
   // 0.34.0 (AIgentFlow v2.878.0): human_answer_field, a WARNING everywhere (also
   // inside a loop body, never an error). The control forbids the code: a warning
   // never changes the verdict, and a false positive on a correct read is the risk.
+  // 0.41.0 (AIgentFlow v2.964.0): template_default_reversed and ai_step_param_unread are
+  // WARNINGS everywhere; each control forbids its code (a false positive is the risk).
+  {
+    file: 'warn-template-default-reversed.yaml',
+    valid: true,
+    expectWarningCodes: ['template_default_reversed'],
+    forbidErrorCodes: ['template_default_reversed'],
+  },
+  {
+    file: 'valid-template-default-reversed-lookalikes.yaml',
+    valid: true,
+    forbidWarningCodes: ['template_default_reversed', 'template_default_piped'],
+  },
+  {
+    file: 'warn-ai-step-param-unread.yaml',
+    valid: true,
+    expectWarningCodes: ['ai_step_param_unread'],
+    forbidErrorCodes: ['ai_step_param_unread'],
+  },
+  {
+    file: 'valid-ai-step-params-read.yaml',
+    valid: true,
+    forbidWarningCodes: ['ai_step_param_unread'],
+  },
   {
     file: 'warn-human-answer-field-post-processing.yaml',
     valid: true,
