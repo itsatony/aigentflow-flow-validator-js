@@ -426,6 +426,35 @@ export const TEMPLATE_DEFAULT_PIPED = {
   suggestion: spec.templateDefaultPiped.suggestion,
 };
 
+/** The reversed-call `default` rule (warning; AIgentFlow v2.964.0). */
+export const TEMPLATE_DEFAULT_REVERSED = {
+  code: spec.templateDefaultReversed.code,
+  function: spec.templateDefaultReversed.function,
+  messageFormat: spec.templateDefaultReversed.messageFormat,
+  suggestion: spec.templateDefaultReversed.suggestion,
+};
+
+/**
+ * `ai_step_param_unread` (warning; AIgentFlow v2.964.0): the query keys an ai:// step's
+ * operation reads, derived by the reference from its executor schema.
+ */
+export const AI_STEP_PARAMS = {
+  code: spec.aiStepParams.code,
+  scheme: spec.aiStepParams.scheme,
+  openOperations: new Set<string>(spec.aiStepParams.openOperations),
+  knownParams: new Set<string>(spec.aiStepParams.knownParams),
+  messageLevelParams: spec.aiStepParams.messageLevelParams as Readonly<Record<string, string>>,
+  readSuffixes: spec.aiStepParams.readSuffixes as readonly string[],
+  enginePrefix: spec.aiStepParams.enginePrefix,
+  aliases: spec.aiStepParams.aliases as Readonly<Record<string, string>>,
+  operationAliases: spec.aiStepParams.operationAliases as Readonly<
+    Record<string, Readonly<Record<string, string>>>
+  >,
+  messageFormat: spec.aiStepParams.messageFormat,
+  aliasSuggestionFormat: spec.aiStepParams.aliasSuggestionFormat,
+  genericSuggestion: spec.aiStepParams.genericSuggestion,
+};
+
 /**
  * `human_answer_field` (warning): the key set every human answer door commits, the
  * executor prefix and non-parking modes that make a top-level step a human answer

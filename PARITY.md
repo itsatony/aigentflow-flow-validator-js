@@ -4,7 +4,25 @@ This document maps every rule in this JavaScript validator back to the AIgentFlo
 Go reference implementation, records the intentional divergences, and defines the
 discipline for keeping the two in sync.
 
-**Tracks AIgentFlow flow schema: `v2.940.0`** (`SPEC_VERSION` in [`src/spec/aigentflow-spec.json`](./src/spec/aigentflow-spec.json)), which refuses a step id that names engine state (`reserved_step_id_flow_data`, package 0.40.0, below). Earlier (v2.917.0) it counted the `EUROPE` residency code as EU-bound for `compliance_residency_unenforced` (package 0.39.0, below). Earlier (v2.914.0) it made the inline asset size and the asset count save-door findings of `asset_declaration_invalid` (package 0.38.0, below). Earlier (v2.913.0) it added assets: the flow-level `assets` key and the errors `asset_declaration_invalid`, `asset_reference_unknown` and `asset_reference_placement` (package 0.37.0, below). Earlier (v2.912.0): catalogue sub-flows and partials: the `include` executor scheme, the `flow_version` step key and the errors `catalog_ref_invalid`, `flow_version_invalid` and `flow_version_not_catalog` (package 0.36.0, below).
+**Tracks AIgentFlow flow schema: `v2.964.0`** (`SPEC_VERSION` in [`src/spec/aigentflow-spec.json`](./src/spec/aigentflow-spec.json)), which adds two warnings, `template_default_reversed` and `ai_step_param_unread` (package 0.41.0, below). Earlier (v2.940.0) it refused a step id that names engine state (`reserved_step_id_flow_data`, package 0.40.0, below). Earlier (v2.917.0) it counted the `EUROPE` residency code as EU-bound for `compliance_residency_unenforced` (package 0.39.0, below). Earlier (v2.914.0) it made the inline asset size and the asset count save-door findings of `asset_declaration_invalid` (package 0.38.0, below). Earlier (v2.913.0) it added assets: the flow-level `assets` key and the errors `asset_declaration_invalid`, `asset_reference_unknown` and `asset_reference_placement` (package 0.37.0, below). Earlier (v2.912.0): catalogue sub-flows and partials: the `include` executor scheme, the `flow_version` step key and the errors `catalog_ref_invalid`, `flow_version_invalid` and `flow_version_not_catalog` (package 0.36.0, below).
+
+> package 0.41.0 — **two warnings for values that silently never arrive.** `SPEC_VERSION` is `2.964.0`.
+> (1) `template_default_reversed` (WARNING everywhere): `default` takes the VALUE first, so
+> `default "fallback" .x` always renders the literal. Implemented on the same Go-template analyser as
+> `template_default_piped` (`src/template/gotmpl-default.ts`, `reversedDefaultCalls`): it fires when the
+> first argument of a `default` call is a NON-EMPTY literal (a string other than `""`, a non-zero
+> number or character, `true`) and the second is not a literal; `default "" .x`, `default 0 .x`,
+> `default false .x` (they fall back to `.x`) and `default "a" "b"` stay silent, as do fields and
+> variables named `default`. (2) `ai_step_param_unread` (WARNING): an `ai://` step query key the
+> operation never reads (`user_message`, `system`, a top-level `content_parts`, `input` on embed). Spec
+> `aiStepParams` (byte-identical to the Go library's v0.31.0): the known keys (derived by the reference
+> from its executor schema), the `<provider>_api_key` / `<provider>_base_url` suffixes, the engine prefix,
+> the message-level key `content_parts`, the open operation `audio` (not judged), and the aliases behind
+> the suggestion. Server-owned keys and removed agentic parameters are refused by their own rules and
+> are not reported twice. The operation is the executor URL's last path segment, as the reference reads
+> it. Fixtures: `warn-template-default-reversed.yaml`, `valid-template-default-reversed-lookalikes.yaml`,
+> `warn-ai-step-param-unread.yaml`, `valid-ai-step-params-read.yaml`. Tests:
+> `test/v0410-template-default-reversed.test.ts` and the conformance cases.
 
 > package 0.40.0 — **a step id may not name engine state (one new error).** `SPEC_VERSION` is
 > `2.940.0`. A step's output is stored under its id in the mission's `.data` namespace, the same map
