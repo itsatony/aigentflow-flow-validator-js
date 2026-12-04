@@ -111,9 +111,14 @@ describe('humanAnswerSteps', () => {
         f: { executor: 'async://external/rest/x' },
         g: { executor: 'ASYNC://human/prompt/text' },
         h: { loop: { steps: [{ id: 'x', executor: 'async://human/prompt/text' }] } },
+        // 0.42.0: messenger prompt / confirm / choice wait for an answer; send does not.
+        m1: { executor: 'messenger://slack/confirm' },
+        m2: { executor: 'messenger://notify/prompt' },
+        m3: { executor: 'messenger://slack/choice' },
+        m4: { executor: 'messenger://slack/send' },
       },
     } as unknown as Flow;
-    expect([...humanAnswerSteps(flow)].sort()).toEqual(['a', 'e']);
+    expect([...humanAnswerSteps(flow).keys()].sort()).toEqual(['a', 'e', 'm1', 'm2', 'm3']);
   });
 });
 

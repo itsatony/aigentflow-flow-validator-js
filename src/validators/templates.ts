@@ -21,7 +21,7 @@ import {
 } from '../spec/index.js';
 import { checkGoTemplateSyntax } from '../template/gotmpl-syntax.js';
 import { pipedDefaultPipelines, reversedDefaultCalls } from '../template/gotmpl-default.js';
-import { checkHumanAnswerFields, humanAnswerSteps } from './humanAnswer.js';
+import { type AnswerKind, checkHumanAnswerFields, humanAnswerSteps } from './humanAnswer.js';
 import { Issues, isArray, isRecord, isString } from './util.js';
 import {
   PROCESSING_OP_GUARD_KEY,
@@ -44,7 +44,7 @@ interface TemplateStats {
 
 /** The walk's state: the counters, plus the flow's human answer steps (humanAnswer.ts). */
 interface TemplateWalk extends TemplateStats {
-  readonly humanSteps: ReadonlySet<string>;
+  readonly humanSteps: ReadonlyMap<string, AnswerKind>;
 }
 
 function checkTemplateString(

@@ -4,7 +4,16 @@ This document maps every rule in this JavaScript validator back to the AIgentFlo
 Go reference implementation, records the intentional divergences, and defines the
 discipline for keeping the two in sync.
 
-**Tracks AIgentFlow flow schema: `v2.964.0`** (`SPEC_VERSION` in [`src/spec/aigentflow-spec.json`](./src/spec/aigentflow-spec.json)), which adds two warnings, `template_default_reversed` and `ai_step_param_unread` (package 0.41.0, below). Earlier (v2.940.0) it refused a step id that names engine state (`reserved_step_id_flow_data`, package 0.40.0, below). Earlier (v2.917.0) it counted the `EUROPE` residency code as EU-bound for `compliance_residency_unenforced` (package 0.39.0, below). Earlier (v2.914.0) it made the inline asset size and the asset count save-door findings of `asset_declaration_invalid` (package 0.38.0, below). Earlier (v2.913.0) it added assets: the flow-level `assets` key and the errors `asset_declaration_invalid`, `asset_reference_unknown` and `asset_reference_placement` (package 0.37.0, below). Earlier (v2.912.0): catalogue sub-flows and partials: the `include` executor scheme, the `flow_version` step key and the errors `catalog_ref_invalid`, `flow_version_invalid` and `flow_version_not_catalog` (package 0.36.0, below).
+**Tracks AIgentFlow flow schema: `v2.966.0`** (`SPEC_VERSION` in [`src/spec/aigentflow-spec.json`](./src/spec/aigentflow-spec.json)), which extends `human_answer_field` to messenger prompt / confirm / choice steps (package 0.42.0, below). Earlier (v2.964.0) it added two warnings, `template_default_reversed` and `ai_step_param_unread` (package 0.41.0, below). Earlier (v2.940.0) it refused a step id that names engine state (`reserved_step_id_flow_data`, package 0.40.0, below). Earlier (v2.917.0) it counted the `EUROPE` residency code as EU-bound for `compliance_residency_unenforced` (package 0.39.0, below). Earlier (v2.914.0) it made the inline asset size and the asset count save-door findings of `asset_declaration_invalid` (package 0.38.0, below). Earlier (v2.913.0) it added assets: the flow-level `assets` key and the errors `asset_declaration_invalid`, `asset_reference_unknown` and `asset_reference_placement` (package 0.37.0, below). Earlier (v2.912.0): catalogue sub-flows and partials: the `include` executor scheme, the `flow_version` step key and the errors `catalog_ref_invalid`, `flow_version_invalid` and `flow_version_not_catalog` (package 0.36.0, below).
+
+> package 0.42.0 — **a messenger answer is read only under its answer keys (no new code).**
+> `SPEC_VERSION` is `2.966.0`. A messenger step that waits for a person (`prompt`, `confirm`, `choice`,
+> the operation being the URL's last path segment) commits the person's answer, which replaces the parked
+> output; only `response`, `prompt_type`, `platform`, `slack_user_id`, `slack_user_name` exist
+> afterwards. Such steps are now human answer steps for `human_answer_field` (WARNING), with their own key
+> set and advice from spec `humanAnswerField.messengerAnswer` (byte-identical to the Go library's
+> v0.32.0). A `send` step does not wait and keeps its own fields. Fixtures:
+> `warn-human-answer-field-messenger.yaml`, `valid-human-answer-field-messenger-reads.yaml`.
 
 > package 0.41.0 — **two warnings for values that silently never arrive.** `SPEC_VERSION` is `2.964.0`.
 > (1) `template_default_reversed` (WARNING everywhere): `default` takes the VALUE first, so
