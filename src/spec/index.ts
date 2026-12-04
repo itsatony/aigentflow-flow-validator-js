@@ -468,6 +468,13 @@ export const HUMAN_ANSWER_FIELD = {
   dataMessageFormat: spec.humanAnswerField.dataMessageFormat,
   stepMessageFormat: spec.humanAnswerField.stepMessageFormat,
   suggestionFormat: spec.humanAnswerField.suggestionFormat,
+  /** Messenger prompt / confirm / choice steps are answer steps too (spec 2.966.0). */
+  messengerAnswer: {
+    scheme: spec.humanAnswerField.messengerAnswer.scheme,
+    operations: new Set<string>(spec.humanAnswerField.messengerAnswer.operations),
+    answerKeys: new Set<string>(spec.humanAnswerField.messengerAnswer.answerKeys),
+    suggestionFormat: spec.humanAnswerField.messengerAnswer.suggestionFormat,
+  },
 } as const;
 
 /**

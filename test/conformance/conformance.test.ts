@@ -359,6 +359,19 @@ const CASES: Case[] = [
     valid: true,
     forbidWarningCodes: ['ai_step_param_unread'],
   },
+  // 0.42.0 (spec 2.966.0): messenger prompt / confirm / choice steps are human answer
+  // steps; their answer replaces the parked output.
+  {
+    file: 'warn-human-answer-field-messenger.yaml',
+    valid: true,
+    expectWarningCodes: ['human_answer_field'],
+    forbidErrorCodes: ['human_answer_field'],
+  },
+  {
+    file: 'valid-human-answer-field-messenger-reads.yaml',
+    valid: true,
+    forbidWarningCodes: ['human_answer_field'],
+  },
   {
     file: 'warn-human-answer-field-post-processing.yaml',
     valid: true,

@@ -26,23 +26,62 @@ const RESPONSE_KEY = 'response';
 /** A chain needs a root, a step (or `response`) and the key read. */
 const MIN_CHAIN = 3;
 
+/** What one answer step commits, and the finding's advice for it. */
+export interface AnswerKind {
+  readonly keys: ReadonlySet<string>;
+  readonly suggestionFormat: string;
+}
+
+const HUMAN_KIND: AnswerKind = {
+  keys: HUMAN_ANSWER_FIELD.answerKeys,
+  suggestionFormat: HUMAN_ANSWER_FIELD.suggestionFormat,
+};
+const MESSENGER_KIND: AnswerKind = {
+  keys: HUMAN_ANSWER_FIELD.messengerAnswer.answerKeys,
+  suggestionFormat: HUMAN_ANSWER_FIELD.messengerAnswer.suggestionFormat,
+};
+
 /**
- * The top-level steps whose committed data is a person's answer: an executor
- * starting with the human prefix whose remainder is non-empty and whose mode (the
- * remainder's first `/` segment) parks. Loop sub-steps are never answer steps.
+ * A messenger step that parks for a person's answer: the scheme, and an operation
+ * (the URL's LAST path segment, as the reference reads it) in `operations`. Its
+ * answer REPLACES the parked output (spec 2.966.0).
  */
-export function humanAnswerSteps(flow: Flow): ReadonlySet<string> {
-  const out = new Set<string>();
+function isMessengerAnswerStep(executor: string): boolean {
+  const at = executor.indexOf('://');
+  if (at <= 0) return false;
+  const rest = executor.slice(at + 3);
+  if (rest === '') return false;
+  const segments = rest.split('/');
+  if (segments.length < 2) return false;
+  return (
+    executor.slice(0, at) === HUMAN_ANSWER_FIELD.messengerAnswer.scheme &&
+    HUMAN_ANSWER_FIELD.messengerAnswer.operations.has(segments[segments.length - 1] as string)
+  );
+}
+
+/**
+ * The top-level steps whose committed data is a person's answer, with what that
+ * answer holds: an executor starting with the human prefix whose remainder is
+ * non-empty and whose mode (the remainder's first `/` segment) parks, and a
+ * messenger prompt / confirm / choice step. Loop sub-steps are never answer steps.
+ */
+export function humanAnswerSteps(flow: Flow): ReadonlyMap<string, AnswerKind> {
+  const out = new Map<string, AnswerKind>();
   const steps = flow.steps;
   if (!isRecord(steps)) return out;
   for (const [id, raw] of Object.entries(steps)) {
     if (!isRecord(raw)) continue;
     const executor = raw.executor;
-    if (!isString(executor) || !executor.startsWith(HUMAN_ANSWER_FIELD.executorPrefix)) continue;
+    if (!isString(executor)) continue;
+    if (isMessengerAnswerStep(executor)) {
+      out.set(id, MESSENGER_KIND);
+      continue;
+    }
+    if (!executor.startsWith(HUMAN_ANSWER_FIELD.executorPrefix)) continue;
     const rest = executor.slice(HUMAN_ANSWER_FIELD.executorPrefix.length);
     if (rest === '') continue;
     const mode = rest.split('/')[0] as string;
-    if (!HUMAN_ANSWER_FIELD.nonParkingModes.has(mode)) out.add(id);
+    if (!HUMAN_ANSWER_FIELD.nonParkingModes.has(mode)) out.set(id, HUMAN_KIND);
   }
   return out;
 }
@@ -78,17 +117,19 @@ export function checkHumanAnswerFields(
   value: string,
   field: string,
   stepID: string,
-  humanSteps: ReadonlySet<string>,
+  humanSteps: ReadonlyMap<string, AnswerKind>,
   issues: Issues,
 ): void {
   if (humanSteps.size === 0) return;
-  const ownAnswerSite = humanSteps.has(stepID) && isOwnStepResponseSite(field, stepID);
+  const ownKind = humanSteps.get(stepID);
+  const ownAnswerSite = ownKind !== undefined && isOwnStepResponseSite(field, stepID);
   const found = new Map<string, string>();
+  const advice = new Map<string, string>();
   for (const chain of rootFieldChains(value)) {
     if (chain.length < MIN_CHAIN) continue;
     const [root, second, key] = chain as [string, string, string];
-    if (HUMAN_ANSWER_FIELD.answerKeys.has(key)) continue;
-    if (root === DATA_ROOT && humanSteps.has(second)) {
+    const kind = root === DATA_ROOT ? humanSteps.get(second) : undefined;
+    if (root === DATA_ROOT && kind !== undefined && !kind.keys.has(key)) {
       const message = format(HUMAN_ANSWER_FIELD.dataMessageFormat, [
         stepID,
         second,
@@ -98,9 +139,17 @@ export function checkHumanAnswerFields(
         key,
       ]);
       found.set(message, `.${DATA_ROOT}.${second}.${RESPONSE_KEY}`);
-    } else if (ownAnswerSite && root === STEP_ROOT && second === RESPONSE_KEY) {
+      advice.set(message, kind.suggestionFormat);
+    } else if (
+      ownAnswerSite &&
+      ownKind !== undefined &&
+      root === STEP_ROOT &&
+      second === RESPONSE_KEY &&
+      !ownKind.keys.has(key)
+    ) {
       const message = format(HUMAN_ANSWER_FIELD.stepMessageFormat, [stepID, key, key]);
       found.set(message, `.${STEP_ROOT}.${RESPONSE_KEY}.${RESPONSE_KEY}`);
+      advice.set(message, ownKind.suggestionFormat);
     }
   }
   for (const message of [...found.keys()].sort()) {
@@ -109,7 +158,7 @@ export function checkHumanAnswerFields(
       message,
       code: HUMAN_ANSWER_FIELD.code,
       stepId: stepID,
-      suggestion: format(HUMAN_ANSWER_FIELD.suggestionFormat, [found.get(message) as string]),
+      suggestion: format(advice.get(message) as string, [found.get(message) as string]),
     });
   }
 }
