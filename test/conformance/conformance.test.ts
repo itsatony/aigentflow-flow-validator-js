@@ -273,19 +273,23 @@ const CASES: Case[] = [
     expectErrorCodes: ['missing_required_field', 'step_not_found'],
   },
   {
-    // here:// is a known scheme. A rule whose risk is a false positive: a warning
-    // never changes the verdict, so the code is forbidden by name.
-    file: 'valid-executor-here.yaml',
-    valid: true,
+    // 0.43.0: here:// (HERE Maps) is excluded by a legal ruling.
+    file: 'invalid-executor-excluded-here.yaml',
+    valid: false,
+    expectErrorCodes: ['executor_excluded'],
     forbidWarningCodes: ['unknown_executor_scheme'],
   },
   {
-    // 0.33.0: both ports carry the UNION of what each wrote; where the two had
-    // different fixtures under one name, this port's keeps the name and the Go
-    // port's is the `-alt` one.
-    file: 'valid-executor-here-alt.yaml',
-    valid: true,
+    file: 'invalid-executor-excluded-loop-substep-case.yaml',
+    valid: false,
+    expectErrorCodes: ['executor_excluded'],
+    forbidErrorCodes: ['invalid_executor_url'],
     forbidWarningCodes: ['unknown_executor_scheme'],
+  },
+  {
+    file: 'valid-executor-excluded-not-refused.yaml',
+    valid: true,
+    forbidErrorCodes: ['executor_excluded'],
   },
   {
     file: 'valid-strict-templates.yaml',

@@ -214,6 +214,17 @@ export const REMOVED_AGENT_SURFACES = {
 } as const;
 
 /**
+ * Executors a legal ruling excludes (AIgentFlow v2.967.0): `executor_excluded`,
+ * an error on the step, with the replacement advice of its scheme.
+ */
+const excluded = spec.excludedExecutors;
+export const EXCLUDED_EXECUTORS = {
+  code: excluded.code,
+  messageFormat: excluded.messageFormat,
+  schemes: new Map<string, string>(Object.entries(excluded.schemes as Record<string, string>)),
+} as const;
+
+/**
  * Signals and dynamic flow modification, removed in AIgentFlow v2.834.0:
  * `signal_removed`, `flow_modification_removed` (errors, on steps) and
  * `removed_key_ignored` (a warning, for `checkpoint.pre_dfm`). The arms that

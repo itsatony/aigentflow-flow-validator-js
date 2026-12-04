@@ -26,6 +26,7 @@ import {
   EXECUTOR_SCHEMES,
   EXECUTOR_URL_PATTERN,
   FUNCTION_OPERATIONS,
+  EXCLUDED_EXECUTORS,
   REMOVED_AGENT_SURFACES,
   TEMPLATE_ACTION_OPEN,
 } from '../spec/index.js';
@@ -167,6 +168,31 @@ function checkRemovedSurfaces(
     });
   }
   return false;
+}
+
+/**
+ * Refuses a step on a scheme a legal ruling excludes (`executor_excluded`) and
+ * reports whether it did: the caller then skips the scheme-specific rules, so
+ * the step is not also an unknown scheme. A templated executor is not judged.
+ */
+function checkExcludedExecutor(
+  executor: string,
+  field: string,
+  stepID: string,
+  issues: Issues,
+): boolean {
+  const cfg = EXCLUDED_EXECUTORS;
+  const scheme = removedExecutorScheme(executor);
+  const advice = cfg.schemes.get(scheme);
+  if (advice === undefined) return false;
+  issues.error({
+    field,
+    message: fillRemovedMessage(cfg.messageFormat, JSON.stringify(stepID), scheme),
+    code: cfg.code,
+    stepId: stepID,
+    suggestion: advice,
+  });
+  return true;
 }
 
 /** Fills the spec's `%q` / `%s` placeholders in order. */
@@ -328,7 +354,10 @@ export function validateExecutors(flow: Flow, issues: Issues): void {
     // A Go `string`: `executor: 42` is the URL "42", refused as a URL.
     const executor = issues.stringOf(step, 'executor', `steps.${stepID}`);
     if (executor !== null && executor !== '') {
-      if (!checkRemovedSurfaces(executor, step.query, `steps.${stepID}`, stepID, issues)) {
+      if (
+        !checkExcludedExecutor(executor, `steps.${stepID}`, stepID, issues) &&
+        !checkRemovedSurfaces(executor, step.query, `steps.${stepID}`, stepID, issues)
+      ) {
         checkExecutor(executor, `steps.${stepID}.executor`, stepID, issues);
       }
       checkAtlasStep(executor, step.query, `steps.${stepID}`, stepID, issues);
@@ -345,6 +374,7 @@ export function validateExecutors(flow: Flow, issues: Issues): void {
         const subExecutor = issues.stringOf(subStep, 'executor', subPath);
         if (subExecutor !== null && subExecutor !== '') {
           if (
+            !checkExcludedExecutor(subExecutor, subPath, `${stepID}.${subID}`, issues) &&
             !checkRemovedSurfaces(subExecutor, subStep.query, subPath, `${stepID}.${subID}`, issues)
           ) {
             checkExecutor(
