@@ -292,6 +292,17 @@ const CASES: Case[] = [
     forbidErrorCodes: ['executor_excluded'],
   },
   {
+    // 0.44.0: a parallel branch that waits for a person is refused at save.
+    file: 'invalid-parallel-branch-parks.yaml',
+    valid: false,
+    expectErrorCodes: ['parallel_branch_parks'],
+  },
+  {
+    file: 'valid-parallel-branch-not-parking.yaml',
+    valid: true,
+    forbidErrorCodes: ['parallel_branch_parks'],
+  },
+  {
     file: 'valid-strict-templates.yaml',
     valid: true,
     forbidErrorCodes: ['unknown_yaml_key', 'invalid_type', 'template_default_piped'],

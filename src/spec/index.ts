@@ -225,6 +225,24 @@ export const EXCLUDED_EXECUTORS = {
 } as const;
 
 /**
+ * A parallel branch that parks by construction (AIgentFlow v2.971.0):
+ * `parallel_branch_parks`, an error addressed to the parent's member slot.
+ */
+const pbp = spec.parallelBranchParks;
+export const PARALLEL_BRANCH_PARKS = {
+  code: pbp.code as string,
+  messageFormat: pbp.messageFormat as string,
+  suggestion: pbp.suggestion as string,
+  humanPrefix: pbp.humanPrefix as string,
+  humanNonParkingModes: new Set<string>(pbp.humanNonParkingModes as string[]),
+  parkingSchemes: new Set<string>(pbp.parkingSchemes as string[]),
+  asyncScheme: pbp.asyncScheme as string,
+  asyncParkingProviders: new Set<string>(pbp.asyncParkingProviders as string[]),
+  messengerScheme: pbp.messengerScheme as string,
+  messengerParkingOperations: new Set<string>(pbp.messengerParkingOperations as string[]),
+} as const;
+
+/**
  * Signals and dynamic flow modification, removed in AIgentFlow v2.834.0:
  * `signal_removed`, `flow_modification_removed` (errors, on steps) and
  * `removed_key_ignored` (a warning, for `checkpoint.pre_dfm`). The arms that
