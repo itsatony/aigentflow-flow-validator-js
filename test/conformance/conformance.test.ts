@@ -1274,6 +1274,12 @@ const CASES: Case[] = [
     expectWarningCodes: ['credential_endpoint_unpaired'],
   },
   {
+    // 0.45.0 (AIgentFlow v2.972.0): deepr has no default endpoint, so its old localhost address is the author's.
+    file: 'warn-credential-endpoint-retired-default.yaml',
+    valid: true,
+    expectWarningCodes: ['credential_endpoint_unpaired'],
+  },
+  {
     // The author's own key beside the author's own URL, on every arm.
     file: 'valid-credential-endpoint-own-key-own-url.yaml',
     valid: true,

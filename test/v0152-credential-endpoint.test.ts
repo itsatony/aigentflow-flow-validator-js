@@ -48,6 +48,7 @@ const FIXTURE_FIELDS: Record<string, string[]> = {
     'executor_config.s3.extra.endpoint',
     'steps.research.query.base_url',
   ],
+  'warn-credential-endpoint-retired-default.yaml': ['steps.research.query.base_url'],
   'valid-credential-endpoint-own-key-own-url.yaml': [],
   'valid-credential-endpoint-server-endpoints.yaml': [],
   'valid-credential-endpoint-keyless-providers.yaml': [],
@@ -132,8 +133,13 @@ const SHAPES: { name: string; src: string; want: string[] }[] = [
   },
   {
     name: 'family: the default by origin \u2014 userinfo, path, query, fragment and case do not matter',
-    src: "aigentflow_version: '2.0.0'\nname: p\nversion: '1.0.0'\ndescription: d\nstart: s\nsteps:\n  s:\n    executor: deepr://deepr/stats\n    query:\n      api_key: '${AIGENTFLOW_DEEPR_API_KEY}'\n      base_url: 'http://u:p@LOCALHOST:28081/x?y=1#z'\n",
+    src: "aigentflow_version: '2.0.0'\nname: p\nversion: '1.0.0'\ndescription: d\nstart: s\nsteps:\n  s:\n    executor: homeassistant://api/get_states\n    query:\n      token: '${AIGENTFLOW_HOMEASSISTANT_TOKEN}'\n      base_url: 'http://u:p@HomeAssistant.LOCAL:8123/x?y=1#z'\n",
     want: [],
+  },
+  {
+    name: "family: deepr has no default endpoint (0.45.0): its old localhost address is the author's",
+    src: "aigentflow_version: '2.0.0'\nname: p\nversion: '1.0.0'\ndescription: d\nstart: s\nsteps:\n  s:\n    executor: deepr://deepr/stats\n    query:\n      api_key: '${AIGENTFLOW_DEEPR_API_KEY}'\n      base_url: 'http://localhost:28081'\n",
+    want: ['steps.s.query.base_url'],
   },
   {
     name: 'family: the default origin survives surrounding space',
@@ -152,17 +158,17 @@ const SHAPES: { name: string; src: string; want: string[] }[] = [
   },
   {
     name: 'family: a URL net/url refuses is compared as text, so it is no default',
-    src: "aigentflow_version: '2.0.0'\nname: p\nversion: '1.0.0'\ndescription: d\nstart: s\nsteps:\n  s:\n    executor: deepr://deepr/stats\n    query:\n      api_key: '${AIGENTFLOW_DEEPR_API_KEY}'\n      base_url: 'http://localhost:28081/%zz'\n",
+    src: "aigentflow_version: '2.0.0'\nname: p\nversion: '1.0.0'\ndescription: d\nstart: s\nsteps:\n  s:\n    executor: homeassistant://api/get_states\n    query:\n      token: '${AIGENTFLOW_HOMEASSISTANT_TOKEN}'\n      base_url: 'http://homeassistant.local:8123/%zz'\n",
     want: ['steps.s.query.base_url'],
   },
   {
     name: 'family: a host:port with no scheme is no default',
-    src: "aigentflow_version: '2.0.0'\nname: p\nversion: '1.0.0'\ndescription: d\nstart: s\nsteps:\n  s:\n    executor: deepr://deepr/stats\n    query:\n      api_key: '${AIGENTFLOW_DEEPR_API_KEY}'\n      base_url: 'localhost:28081'\n",
+    src: "aigentflow_version: '2.0.0'\nname: p\nversion: '1.0.0'\ndescription: d\nstart: s\nsteps:\n  s:\n    executor: homeassistant://api/get_states\n    query:\n      token: '${AIGENTFLOW_HOMEASSISTANT_TOKEN}'\n      base_url: 'homeassistant.local:8123'\n",
     want: ['steps.s.query.base_url'],
   },
   {
     name: 'family: an empty port is kept as written, so it is no default',
-    src: "aigentflow_version: '2.0.0'\nname: p\nversion: '1.0.0'\ndescription: d\nstart: s\nsteps:\n  s:\n    executor: deepr://deepr/stats\n    query:\n      api_key: '${AIGENTFLOW_DEEPR_API_KEY}'\n      base_url: 'http://localhost:28081:'\n",
+    src: "aigentflow_version: '2.0.0'\nname: p\nversion: '1.0.0'\ndescription: d\nstart: s\nsteps:\n  s:\n    executor: homeassistant://api/get_states\n    query:\n      token: '${AIGENTFLOW_HOMEASSISTANT_TOKEN}'\n      base_url: 'http://homeassistant.local:8123:'\n",
     want: ['steps.s.query.base_url'],
   },
   {
