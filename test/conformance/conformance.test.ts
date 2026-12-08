@@ -292,6 +292,25 @@ const CASES: Case[] = [
     forbidErrorCodes: ['executor_excluded'],
   },
   {
+    // 0.47.0 (AIgentFlow v2.982.0): e2b:// is no longer offered.
+    file: 'invalid-executor-excluded-e2b.yaml',
+    valid: false,
+    expectErrorCodes: ['executor_excluded'],
+    forbidWarningCodes: ['unknown_executor_scheme'],
+  },
+  {
+    file: 'invalid-executor-excluded-e2b-loop-substep-case.yaml',
+    valid: false,
+    expectErrorCodes: ['executor_excluded'],
+    forbidErrorCodes: ['invalid_executor_url'],
+    forbidWarningCodes: ['unknown_executor_scheme'],
+  },
+  {
+    file: 'valid-executor-excluded-e2b-not-refused.yaml',
+    valid: true,
+    forbidErrorCodes: ['executor_excluded'],
+  },
+  {
     // 0.44.0: a parallel branch that waits for a person is refused at save.
     file: 'invalid-parallel-branch-parks.yaml',
     valid: false,
