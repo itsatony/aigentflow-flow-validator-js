@@ -1280,6 +1280,12 @@ const CASES: Case[] = [
     expectWarningCodes: ['credential_endpoint_unpaired'],
   },
   {
+    // 0.46.0 (AIgentFlow v2.981.0): a quality gate's judge has its own region and enforce_region.
+    file: 'valid-quality-gate-region.yaml',
+    valid: true,
+    forbidWarningCodes: ['unknown_yaml_key'],
+  },
+  {
     // The author's own key beside the author's own URL, on every arm.
     file: 'valid-credential-endpoint-own-key-own-url.yaml',
     valid: true,
