@@ -311,6 +311,34 @@ const CASES: Case[] = [
     forbidErrorCodes: ['executor_excluded'],
   },
   {
+    // 0.48.0 (AIgentFlow v2.1015.0): an agent run that lists no capabilities
+    // gets no tools; a WARNING, so the flow stays valid.
+    file: 'warn-atlas-agent-no-capabilities.yaml',
+    valid: true,
+    expectWarningCodes: ['atlas_agent_no_capabilities'],
+  },
+  {
+    file: 'warn-atlas-agent-no-capabilities-loop-substep.yaml',
+    valid: true,
+    expectWarningCodes: ['atlas_agent_no_capabilities'],
+  },
+  {
+    file: 'valid-atlas-agent-capabilities-listed.yaml',
+    valid: true,
+    forbidWarningCodes: ['atlas_agent_no_capabilities'],
+  },
+  {
+    // `capabilities: []` is "no tools, on purpose".
+    file: 'valid-atlas-agent-capabilities-empty.yaml',
+    valid: true,
+    forbidWarningCodes: ['atlas_agent_no_capabilities'],
+  },
+  {
+    file: 'valid-atlas-capability-no-capabilities.yaml',
+    valid: true,
+    forbidWarningCodes: ['atlas_agent_no_capabilities'],
+  },
+  {
     // 0.44.0: a parallel branch that waits for a person is refused at save.
     file: 'invalid-parallel-branch-parks.yaml',
     valid: false,
