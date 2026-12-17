@@ -20,3 +20,7 @@ test/conformance/unknown-key-hints-cases.json
 # Shared byte for byte with the Go port, kept as authored.
 test/conformance/fixtures/*-human-answer-field-*.yaml
 test/conformance/human-answer-field-cases.json
+# Shared byte for byte with the Go port, kept as authored.
+test/conformance/fixtures/*-atlas-agent-capabilities-*.yaml
+test/conformance/fixtures/warn-atlas-agent-no-capabilities*.yaml
+test/conformance/fixtures/valid-atlas-capability-no-capabilities.yaml
