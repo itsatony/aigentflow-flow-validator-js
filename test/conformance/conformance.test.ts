@@ -311,16 +311,16 @@ const CASES: Case[] = [
     forbidErrorCodes: ['executor_excluded'],
   },
   {
-    // 0.48.0 (AIgentFlow v2.1015.0): an agent run that lists no capabilities
-    // gets no tools; a WARNING, so the flow stays valid.
-    file: 'warn-atlas-agent-no-capabilities.yaml',
+    // 0.49.0 (AIgentFlow v2.1016.0): an agent run without `capabilities`
+    // runs with the agent's own tools, so the 0.48.0 warning is gone.
+    file: 'valid-atlas-agent-no-capabilities.yaml',
     valid: true,
-    expectWarningCodes: ['atlas_agent_no_capabilities'],
+    forbidWarningCodes: ['atlas_agent_no_capabilities'],
   },
   {
-    file: 'warn-atlas-agent-no-capabilities-loop-substep.yaml',
+    file: 'valid-atlas-agent-no-capabilities-loop-substep.yaml',
     valid: true,
-    expectWarningCodes: ['atlas_agent_no_capabilities'],
+    forbidWarningCodes: ['atlas_agent_no_capabilities'],
   },
   {
     file: 'valid-atlas-agent-capabilities-listed.yaml',
@@ -328,7 +328,7 @@ const CASES: Case[] = [
     forbidWarningCodes: ['atlas_agent_no_capabilities'],
   },
   {
-    // `capabilities: []` is "no tools, on purpose".
+    // `capabilities: []` is "no tools, on purpose"; silent as before.
     file: 'valid-atlas-agent-capabilities-empty.yaml',
     valid: true,
     forbidWarningCodes: ['atlas_agent_no_capabilities'],

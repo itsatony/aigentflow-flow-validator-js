@@ -572,12 +572,6 @@ export const ATLAS_EXECUTOR = {
   capabilityRefInvalid: atlas.capabilityRefInvalid,
   modelNotLiteral: atlas.modelNotLiteral,
   skillsNotLiteral: atlas.skillsNotLiteral,
-  /** The one atlas WARNING: an agent run that lists no `capabilities` gets no tools. */
-  agentNoCapabilities: {
-    code: atlas.agentNoCapabilities.code,
-    messageFormat: atlas.agentNoCapabilities.messageFormat,
-    suggestion: atlas.agentNoCapabilities.suggestion,
-  },
   paramRefused: {
     code: atlas.paramRefused.code,
     messageFormat: atlas.paramRefused.messageFormat,

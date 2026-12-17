@@ -287,20 +287,6 @@ function checkAtlasStep(
     // organization's templates the run starts with. On a capability step a
     // `skills` key is a tool argument and may be templated.
     if (anyTemplate(q.skills)) report(ATLAS_EXECUTOR.skillsNotLiteral);
-    // A WARNING, on absence only: Nexus builds a flow agent turn's tools from
-    // the step's `capabilities` alone (the agent's own tool setting narrows,
-    // never adds), so a step without the key runs with no tools and still
-    // succeeds. `capabilities: []` says "no tools" on purpose and is silent.
-    if (q.capabilities === undefined || q.capabilities === null) {
-      const rule = ATLAS_EXECUTOR.agentNoCapabilities;
-      issues.warn({
-        field: stepField,
-        message: rule.messageFormat.replace('%s', () => quoted),
-        code: rule.code,
-        stepId: stepID,
-        suggestion: rule.suggestion,
-      });
-    }
   } else {
     report(ATLAS_EXECUTOR.operationUnknown, executor);
     return;
