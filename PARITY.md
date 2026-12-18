@@ -51,6 +51,12 @@ discipline for keeping the two in sync.
 > the region that passes. It needs the provider catalogue, so neither port produces it (same class
 > as `compliance_catalog_missing`; Go port PARITY #14). Docs only: no rule, no spec change.
 
+> **Not mirrored, AIgentFlow v2.1018.0: `max_tokens_below_model_minimum`.** The reference warns at
+> save when a literal `max_tokens` on a literal `ai://` model (or a failover entry) is below the
+> minimum that model's catalogue row accepts. It needs the provider catalogue, so neither port
+> produces it (same class as `model_refused_at_region`; Go port PARITY #14). Docs only: no rule, no
+> spec change.
+
 > package 0.44.0 — **a parallel branch that waits for a person (`parallel_branch_parks`, ERROR).** A
 > parallel fan-out cannot wait for a branch that waits for a person or an external answer. One finding
 > per member of `next.parallel.steps` whose step parks by construction (spec `parallelBranchParks`: an
