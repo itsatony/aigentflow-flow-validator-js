@@ -57,6 +57,13 @@ discipline for keeping the two in sync.
 > produces it (same class as `model_refused_at_region`; Go port PARITY #14). Docs only: no rule, no
 > spec change.
 
+> **Not mirrored, AIgentFlow v2.1019.0: `aiv_agent_foreign_unpinned` (ERROR).** The reference's
+> validate door refuses a step that would start a Nexus agent turn with another organization's agent
+> (an `aiv://` agent that declares tools, MCP, skills or resources, or a `nexus://agent/run` step
+> naming `@org/name`) without an exact pinned release, from a publisher the deployment does not
+> trust. It needs a registry read as the caller and the deployment's configuration, so neither port
+> produces it (Go port PARITY #14). Docs only: no rule, no spec change.
+
 > package 0.44.0 — **a parallel branch that waits for a person (`parallel_branch_parks`, ERROR).** A
 > parallel fan-out cannot wait for a branch that waits for a person or an external answer. One finding
 > per member of `next.parallel.steps` whose step parks by construction (spec `parallelBranchParks`: an
