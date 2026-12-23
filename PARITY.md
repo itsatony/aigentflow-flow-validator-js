@@ -51,6 +51,12 @@ discipline for keeping the two in sync.
 > the region that passes. It needs the provider catalogue, so neither port produces it (same class
 > as `compliance_catalog_missing`; Go port PARITY #14). Docs only: no rule, no spec change.
 
+> **Not mirrored, AIgentFlow v2.1025.0: `max_tokens_small_for_reasoning`.** The reference warns at
+> save when a model that reasons without being asked gets a literal `max_tokens` below 4000: the
+> reasoning can use all of it. Whether a model reasons unasked is a catalogue fact, so neither port
+> produces it (same class as `max_tokens_below_model_minimum`; Go port PARITY #14). Docs only: no
+> rule, no spec change.
+
 > **Not mirrored, AIgentFlow v2.1018.0: `max_tokens_below_model_minimum`.** The reference warns at
 > save when a literal `max_tokens` on a literal `ai://` model (or a failover entry) is below the
 > minimum that model's catalogue row accepts. It needs the provider catalogue, so neither port
