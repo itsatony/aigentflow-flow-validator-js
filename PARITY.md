@@ -70,6 +70,12 @@ discipline for keeping the two in sync.
 > trust. It needs a registry read as the caller and the deployment's configuration, so neither port
 > produces it (Go port PARITY #14). Docs only: no rule, no spec change.
 
+> **Not mirrored, AIgentFlow v2.1029.0: `output_schema_field_never_stored` (WARNING).** The
+> reference names an `output_schema` field its step never stores, e.g. `category` on an `ai://…/chat`
+> step, whose structured answer is under `content`. Which fields a step stores comes from the engine's
+> own result builders, so neither port produces it (Go port PARITY #14). Docs only: no rule, no spec
+> change.
+
 > **Not mirrored, AIgentFlow v2.1027.0: `aiv_agent_default_mosaic` (WARNING).** The reference's
 > validate door says what a run does with an `aiv://` agent whose definition names a default mosaic.
 > It needs a registry read as the caller and the deployment's configuration, so neither port
