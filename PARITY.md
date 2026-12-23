@@ -70,6 +70,11 @@ discipline for keeping the two in sync.
 > trust. It needs a registry read as the caller and the deployment's configuration, so neither port
 > produces it (Go port PARITY #14). Docs only: no rule, no spec change.
 
+> **Not mirrored, AIgentFlow v2.1027.0: `aiv_agent_default_mosaic` (WARNING).** The reference's
+> validate door says what a run does with an `aiv://` agent whose definition names a default mosaic.
+> It needs a registry read as the caller and the deployment's configuration, so neither port
+> produces it (Go port PARITY #14). Docs only: no rule, no spec change.
+
 > package 0.44.0 — **a parallel branch that waits for a person (`parallel_branch_parks`, ERROR).** A
 > parallel fan-out cannot wait for a branch that waits for a person or an external answer. One finding
 > per member of `next.parallel.steps` whose step parks by construction (spec `parallelBranchParks`: an
