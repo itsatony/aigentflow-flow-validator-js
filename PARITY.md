@@ -76,6 +76,12 @@ discipline for keeping the two in sync.
 > own result builders, so neither port produces it (Go port PARITY #14). Docs only: no rule, no spec
 > change.
 
+> **Not mirrored, AIgentFlow v2.1044.0: `model_removed` and `model_retiring` (WARNING).** The
+> reference names a literal `ai://` model (or a failover entry) that its provider shut down, that is
+> no longer offered or that ends on a published date, and suggests a replacement the step can call.
+> Which models exist and until when are provider-catalogue facts, so neither port produces them (Go
+> port PARITY #14). Docs only: no rule, no spec change.
+
 > **Not mirrored, AIgentFlow v2.1027.0: `aiv_agent_default_mosaic` (WARNING).** The reference's
 > validate door says what a run does with an `aiv://` agent whose definition names a default mosaic.
 > It needs a registry read as the caller and the deployment's configuration, so neither port
