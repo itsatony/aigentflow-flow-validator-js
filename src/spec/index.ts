@@ -493,10 +493,8 @@ export const MCP_STEP_PARAMS = {
   scheme: spec.mcpStepParams.scheme,
   knownParams: new Set<string>(spec.mcpStepParams.knownParams),
   enginePrefix: spec.mcpStepParams.enginePrefix,
-  aliases: spec.mcpStepParams.aliases as Readonly<Record<string, string>>,
   messageFormat: spec.mcpStepParams.messageFormat,
-  aliasSuggestionFormat: spec.mcpStepParams.aliasSuggestionFormat,
-  argumentsSuggestionFormat: spec.mcpStepParams.argumentsSuggestionFormat,
+  suggestion: spec.mcpStepParams.suggestion,
 };
 
 /**
