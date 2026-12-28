@@ -27,9 +27,6 @@ const KEY_ID = 'id';
 const SCHEME_SEPARATOR = '://';
 const SERVER_OWNED: ReadonlySet<string> = new Set(SERVER_OWNED_QUERY_KEYS.keys);
 
-// A Map, so a key such as `constructor` finds no inherited entry.
-const MCP_ALIASES: ReadonlyMap<string, string> = new Map(Object.entries(MCP_STEP_PARAMS.aliases));
-
 function formatField(format: string, ...args: string[]): string {
   let i = 0;
   return format.replace(/%s/g, () => args[i++] ?? '');
@@ -117,16 +114,12 @@ function judgeMCP(
     ) {
       continue;
     }
-    const meant = MCP_ALIASES.get(key);
     issues.warn({
       field: field(key),
       message: formatField(MCP_STEP_PARAMS.messageFormat, key),
       code: MCP_STEP_PARAMS.code,
       stepId: stepID,
-      suggestion:
-        meant !== undefined
-          ? formatField(MCP_STEP_PARAMS.aliasSuggestionFormat, meant)
-          : formatField(MCP_STEP_PARAMS.argumentsSuggestionFormat, key),
+      suggestion: MCP_STEP_PARAMS.suggestion,
     });
   }
 }
