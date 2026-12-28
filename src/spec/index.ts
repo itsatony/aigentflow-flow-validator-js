@@ -485,6 +485,21 @@ export const AI_STEP_PARAMS = {
 };
 
 /**
+ * `mcp_step_param_unread` (warning; AIgentFlow v2.1054.0): the query keys an mcp:// step
+ * reads, derived by the reference from its executor schema.
+ */
+export const MCP_STEP_PARAMS = {
+  code: spec.mcpStepParams.code,
+  scheme: spec.mcpStepParams.scheme,
+  knownParams: new Set<string>(spec.mcpStepParams.knownParams),
+  enginePrefix: spec.mcpStepParams.enginePrefix,
+  aliases: spec.mcpStepParams.aliases as Readonly<Record<string, string>>,
+  messageFormat: spec.mcpStepParams.messageFormat,
+  aliasSuggestionFormat: spec.mcpStepParams.aliasSuggestionFormat,
+  argumentsSuggestionFormat: spec.mcpStepParams.argumentsSuggestionFormat,
+};
+
+/**
  * `human_answer_field` (warning): the key set every human answer door commits, the
  * executor prefix and non-parking modes that make a top-level step a human answer
  * step, and the message / suggestion formats (`%q` is a Go-quoted string).

@@ -421,6 +421,18 @@ const CASES: Case[] = [
     valid: true,
     forbidWarningCodes: ['ai_step_param_unread'],
   },
+  // 0.50.0 (AIgentFlow v2.1054.0): a tool input outside `arguments` never reaches the tool.
+  {
+    file: 'warn-mcp-step-param-unread.yaml',
+    valid: true,
+    expectWarningCodes: ['mcp_step_param_unread'],
+    forbidErrorCodes: ['mcp_step_param_unread'],
+  },
+  {
+    file: 'valid-mcp-step-params-read.yaml',
+    valid: true,
+    forbidWarningCodes: ['mcp_step_param_unread'],
+  },
   // 0.42.0 (spec 2.966.0): messenger prompt / confirm / choice steps are human answer
   // steps; their answer replaces the parked output.
   {
