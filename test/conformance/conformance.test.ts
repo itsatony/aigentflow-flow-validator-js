@@ -433,6 +433,18 @@ const CASES: Case[] = [
     valid: true,
     forbidWarningCodes: ['mcp_step_param_unread'],
   },
+  // 0.51.0 (AIgentFlow v2.1055.0): a key nothing reads on a nexus://agent/run step.
+  {
+    file: 'warn-nexus-step-param-unread.yaml',
+    valid: true,
+    expectWarningCodes: ['nexus_step_param_unread'],
+    forbidErrorCodes: ['nexus_step_param_unread'],
+  },
+  {
+    file: 'valid-nexus-step-params-read.yaml',
+    valid: true,
+    forbidWarningCodes: ['nexus_step_param_unread'],
+  },
   // 0.42.0 (spec 2.966.0): messenger prompt / confirm / choice steps are human answer
   // steps; their answer replaces the parked output.
   {
