@@ -14,7 +14,9 @@
 import type { Flow } from '../types.js';
 import {
   AI_STEP_PARAMS,
+  ATLAS_EXECUTOR,
   MCP_STEP_PARAMS,
+  NEXUS_STEP_PARAMS,
   REMOVED_AGENT_SURFACES,
   SERVER_OWNED_QUERY_KEYS,
 } from '../spec/index.js';
@@ -124,12 +126,54 @@ function judgeMCP(
   }
 }
 
+/**
+ * `nexus_step_param_unread` (warning; reference: `validateNexusStepParams`, AIgentFlow v2.1055.0).
+ * Only agent/run: the query of nexus://capability/<ref> IS the tool's own arguments.
+ */
+function judgeNexus(
+  issues: Issues,
+  stepID: string,
+  executor: unknown,
+  query: Record<string, unknown>,
+  field: (key: string) => string,
+): void {
+  if (typeof executor !== 'string') return;
+  const at = executor.indexOf(SCHEME_SEPARATOR);
+  if (at <= 0 || !ATLAS_EXECUTOR.schemes.has(executor.slice(0, at))) return;
+  const path = executor.slice(at + SCHEME_SEPARATOR.length);
+  if (path !== `${ATLAS_EXECUTOR.providerAgent}/${ATLAS_EXECUTOR.agentResource}`) return;
+  for (const key of Object.keys(query).sort()) {
+    if (
+      NEXUS_STEP_PARAMS.knownParams.has(key) ||
+      // A quality_gate on the step reads these from this query for its judge.
+      NEXUS_STEP_PARAMS.gateParams.has(key) ||
+      NEXUS_STEP_PARAMS.readSuffixes.some((suffix) => key.endsWith(suffix)) ||
+      ATLAS_EXECUTOR.paramRefused.agentKeys.includes(key) ||
+      SERVER_OWNED.has(key) ||
+      key.startsWith(NEXUS_STEP_PARAMS.enginePrefix)
+    ) {
+      continue;
+    }
+    issues.warn({
+      field: field(key),
+      message: formatField(NEXUS_STEP_PARAMS.messageFormat, key),
+      code: NEXUS_STEP_PARAMS.code,
+      stepId: stepID,
+      suggestion: NEXUS_STEP_PARAMS.hints.get(key) ?? NEXUS_STEP_PARAMS.suggestion,
+    });
+  }
+}
+
 export function validateAIStepParams(flow: Flow, issues: Issues): void {
   eachStepQuery(flow, issues, judge);
 }
 
 export function validateMCPStepParams(flow: Flow, issues: Issues): void {
   eachStepQuery(flow, issues, judgeMCP);
+}
+
+export function validateNexusStepParams(flow: Flow, issues: Issues): void {
+  eachStepQuery(flow, issues, judgeNexus);
 }
 
 /** Runs one judge over every step's and loop sub-step's `query:`. */

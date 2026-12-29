@@ -485,6 +485,21 @@ export const AI_STEP_PARAMS = {
 };
 
 /**
+ * `nexus_step_param_unread` (warning; AIgentFlow v2.1055.0): the query keys a
+ * nexus://agent/run step reads, derived by the reference from its executor schema.
+ */
+export const NEXUS_STEP_PARAMS = {
+  code: spec.nexusStepParams.code,
+  knownParams: new Set<string>(spec.nexusStepParams.knownParams),
+  gateParams: new Set<string>(spec.nexusStepParams.gateParams),
+  readSuffixes: spec.nexusStepParams.readSuffixes as readonly string[],
+  hints: new Map<string, string>(Object.entries(spec.nexusStepParams.hints)),
+  enginePrefix: spec.nexusStepParams.enginePrefix,
+  messageFormat: spec.nexusStepParams.messageFormat,
+  suggestion: spec.nexusStepParams.suggestion,
+};
+
+/**
  * `mcp_step_param_unread` (warning; AIgentFlow v2.1054.0): the query keys an mcp:// step
  * reads, derived by the reference from its executor schema.
  */
