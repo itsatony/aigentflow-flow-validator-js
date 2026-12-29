@@ -145,22 +145,21 @@ function judgeNexus(
   for (const key of Object.keys(query).sort()) {
     if (
       NEXUS_STEP_PARAMS.knownParams.has(key) ||
+      // A quality_gate on the step reads these from this query for its judge.
+      NEXUS_STEP_PARAMS.gateParams.has(key) ||
+      NEXUS_STEP_PARAMS.readSuffixes.some((suffix) => key.endsWith(suffix)) ||
       ATLAS_EXECUTOR.paramRefused.agentKeys.includes(key) ||
       SERVER_OWNED.has(key) ||
       key.startsWith(NEXUS_STEP_PARAMS.enginePrefix)
     ) {
       continue;
     }
-    const meant = NEXUS_STEP_PARAMS.aliases.get(key);
     issues.warn({
       field: field(key),
       message: formatField(NEXUS_STEP_PARAMS.messageFormat, key),
       code: NEXUS_STEP_PARAMS.code,
       stepId: stepID,
-      suggestion:
-        meant !== undefined
-          ? formatField(NEXUS_STEP_PARAMS.aliasSuggestionFormat, meant)
-          : NEXUS_STEP_PARAMS.suggestion,
+      suggestion: NEXUS_STEP_PARAMS.hints.get(key) ?? NEXUS_STEP_PARAMS.suggestion,
     });
   }
 }

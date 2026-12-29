@@ -9,8 +9,9 @@ discipline for keeping the two in sync.
 > package 0.51.0. **`nexus_step_param_unread` (new WARNING).** `SPEC_VERSION` is `2.1055.0`.
 > A `nexus://agent/run` step (alias `atlas://`) reads a fixed set of query keys; any other key is dropped
 > and nothing says so. Spec `nexusStepParams`: `knownParams` is derived by the reference from its
-> executor schema (a reference gate holds the pinned Go port's spec to it), `aliases` names the key meant
-> where it has another name here, `suggestion` is the text for every other key. Not judged: a
+> executor schema (a reference gate holds the pinned Go port's spec to it), `hints` is the advice
+> for keys often meant for another one, `suggestion` the text for every other key. Not judged: `gateParams`
+> and keys ending in `readSuffixes` (a `quality_gate` on the step reads them for its judge), a
 > `nexus://capability/<ref>` step (its query IS the tool's own arguments), keys starting with `_`,
 > server-owned keys and the keys `atlas_param_refused` already names. The surfaces are those of
 > `mcp_step_param_unread`. Fixtures, shared byte for byte between the ports:

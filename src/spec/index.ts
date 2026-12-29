@@ -491,10 +491,11 @@ export const AI_STEP_PARAMS = {
 export const NEXUS_STEP_PARAMS = {
   code: spec.nexusStepParams.code,
   knownParams: new Set<string>(spec.nexusStepParams.knownParams),
-  aliases: new Map<string, string>(Object.entries(spec.nexusStepParams.aliases)),
+  gateParams: new Set<string>(spec.nexusStepParams.gateParams),
+  readSuffixes: spec.nexusStepParams.readSuffixes as readonly string[],
+  hints: new Map<string, string>(Object.entries(spec.nexusStepParams.hints)),
   enginePrefix: spec.nexusStepParams.enginePrefix,
   messageFormat: spec.nexusStepParams.messageFormat,
-  aliasSuggestionFormat: spec.nexusStepParams.aliasSuggestionFormat,
   suggestion: spec.nexusStepParams.suggestion,
 };
 

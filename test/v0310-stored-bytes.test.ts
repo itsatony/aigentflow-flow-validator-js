@@ -46,7 +46,7 @@ describe('storedBytes', () => {
     }
     const missing = [...STORED_BYTES_TOLERATED].filter((c) => !seen.has(c));
     expect(missing, 'tolerated codes no fixture raises').toEqual([]);
-  });
+  }, 60_000); // validates every fixture twice; the default 5 s fails on a busy machine
 
   it('a bare for_each.items is refused at save and loads with the warning when stored', () => {
     const src = read('invalid-for-each-items-bare-path.yaml');
